@@ -7,22 +7,23 @@
 
    Bumper la VERSION à CHAQUE déploiement, sinon le téléphone continue
    de servir la version précédente. */
-const VERSION = "v37";
+const VERSION = "v38";
 const SCOPE = new URL("./", self.location).pathname;   // ex. "/reps/"
 const CACHE_NAME = `workouts-${VERSION}${SCOPE}`;
 
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=30",
-  "./js/theme.js?v=30",
-  "./js/motion.js?v=30",
-  "./js/data.js?v=30",
-  "./js/chart.js?v=30",
-  "./js/fiche.js?v=30",
-  "./js/session.js?v=30",
-  "./js/views.js?v=30",
-  "./js/app.js?v=30",
+  "./style.css?v=38",
+  "./js/theme.js?v=38",
+  "./js/motion.js?v=38",
+  "./js/data.js?v=38",
+  "./js/chart.js?v=38",
+  "./js/fiche.js?v=38",
+  "./js/session.js?v=38",
+  "./js/views.js?v=38",
+  "./js/photos.js?v=38",
+  "./js/app.js?v=38",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",

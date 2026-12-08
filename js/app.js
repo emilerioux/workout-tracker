@@ -150,23 +150,14 @@ function initApp() {
     if (!f) return;
     try {
       toast("Traitement de la photo…");
-      await addPhoto(await shrinkImage(f));
+      const id = await addPhoto(await shrinkImage(f));
       buzz(9);
       renderPhotos();
-      toast("Photo ajoutée");
+      photoSheet(id, true);
     } catch (_) { toast("Impossible d'ajouter cette photo"); }
   });
   $("lightbox-close").addEventListener("click", () => { $("lightbox").hidden = true; });
   $("lightbox").addEventListener("click", (e) => { if (e.target.id === "lightbox") $("lightbox").hidden = true; });
-  $("lightbox-img").addEventListener("dblclick", () => {
-    const id = $("lightbox").dataset.id;
-    confirmSheet("Supprimer cette photo ?", "Elle sera effacée définitivement de cet appareil.", "Supprimer", async () => {
-      await removePhoto(id);
-      $("lightbox").hidden = true;
-      renderPhotos();
-      toast("Photo supprimée");
-    });
-  });
 
   /* Réglages — apparence */
   $("theme-mode").addEventListener("click", (e) => {

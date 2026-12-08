@@ -2414,24 +2414,40 @@ function renderBodyweight() {
 }
 
 async function renderPhotos() {
-  const grid = $("photo-grid");
+  const grid = $("photo-grid"), cmp = $("photo-compare");
   let photos = [];
-  try { photos = await allPhotos(); } catch (_) { grid.innerHTML = `<p class="muted pad">Photos indisponibles sur cet appareil.</p>`; return; }
+  try { photos = await allPhotos(); } catch (_) { grid.innerHTML = `<p class="muted pad">Photos indisponibles sur cet appareil.</p>`; cmp.innerHTML = ""; return; }
   if (!photos.length) {
+    cmp.innerHTML = "";
     grid.innerHTML = `<p class="muted pad">Aucune photo. Une tous les mois suffit pour voir la différence.</p>`;
     return;
   }
+
+  /* Comparer demande deux photos de la même pose, repères posés. */
+  const ready = Object.keys(POSES).filter((k) => photos.filter((p) => photoReady(p) && p.pose === k).length >= 2);
+  const todo = photos.filter((p) => !photoReady(p)).length;
+  if (ready.length) {
+    const n = photos.filter((p) => photoReady(p) && ready.includes(p.pose)).length;
+    cmp.innerHTML = `<button class="cmp-card" id="cmp-open">
+        <span class="cmp-card-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="8" height="14" rx="2"/><rect x="13" y="5" width="8" height="14" rx="2"/><path d="M12 2v20"/></svg></span>
+        <span class="cmp-card-tx"><b>Comparer</b><em>${n} photos alignées${todo ? ` · ${todo} à marquer` : ""}</em></span>
+        <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </button>`;
+    $("cmp-open").addEventListener("click", () => openCompare());
+  } else {
+    cmp.innerHTML = photos.length > 1
+      ? `<p class="muted cmp-hint">Pour comparer : touche une photo, choisis sa pose et marque les yeux. Il en faut deux de la même pose.</p>`
+      : "";
+  }
+
   grid.innerHTML = photos.map((p) =>
     `<figure class="photo" data-id="${esc(p.id)}">
        <img src="${p.dataUrl}" alt="Photo du ${esc(p.date)}" loading="lazy">
-       <figcaption>${esc(prettyDay(p.date))}</figcaption>
+       ${photoReady(p) ? "" : `<span class="photo-flag">À marquer</span>`}
+       <figcaption>${esc(prettyDay(p.date))}${p.pose ? `<span>${esc(POSES[p.pose].label)}</span>` : ""}</figcaption>
      </figure>`).join("");
   grid.querySelectorAll(".photo").forEach((f) => {
-    f.addEventListener("click", () => {
-      $("lightbox-img").src = f.querySelector("img").src;
-      $("lightbox").hidden = false;
-      $("lightbox").dataset.id = f.dataset.id;
-    });
+    f.addEventListener("click", () => photoSheet(f.dataset.id));
   });
 }
 

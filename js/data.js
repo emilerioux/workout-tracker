@@ -1256,18 +1256,59 @@ async function addPhoto(dataUrl) {
   const db = await photoDB();
   return new Promise((res, rej) => {
     const tx = db.transaction(PHOTO_STORE, "readwrite");
-    tx.objectStore(PHOTO_STORE).put({ id: uid(), date: today(), createdAt: Date.now(), dataUrl });
-    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+    const id = uid();
+    tx.objectStore(PHOTO_STORE).put({ id, date: today(), createdAt: Date.now(), dataUrl, pose: null, pts: null });
+    tx.oncomplete = () => res(id); tx.onerror = () => rej(tx.error);
   });
 }
 async function allPhotos() {
   const db = await photoDB();
   return new Promise((res, rej) => {
     const req = db.transaction(PHOTO_STORE, "readonly").objectStore(PHOTO_STORE).getAll();
-    req.onsuccess = () => res(req.result.sort((a, b) => b.createdAt - a.createdAt));
+    /* Par date de la photo (modifiable), puis par ordre d'ajout. */
+    req.onsuccess = () => res(req.result.sort((a, b) =>
+      (a.date < b.date ? 1 : a.date > b.date ? -1 : b.createdAt - a.createdAt)));
     req.onerror = () => rej(req.error);
   });
 }
+/* Fusionne des champs dans une photo existante (date, pose, repères). */
+async function updatePhoto(id, fields) {
+  const db = await photoDB();
+  return new Promise((res, rej) => {
+    const tx = db.transaction(PHOTO_STORE, "readwrite");
+    const st = tx.objectStore(PHOTO_STORE);
+    const g = st.get(id);
+    g.onsuccess = () => { if (g.result) st.put({ ...g.result, ...fields }); };
+    tx.oncomplete = res; tx.onerror = () => rej(tx.error);
+  });
+}
+
+/* Poses et leurs deux repères. Les repères servent à superposer les
+   photos : chaque photo est tournée, agrandie et déplacée pour que
+   ses deux points tombent pile sur ceux de la photo de référence.
+   « gauche / droite » = côté de la PHOTO, pas du corps : en selfie
+   miroir, les deux s'inversent et ça embrouille. */
+const POSES = {
+  face:   { label: "Face",   mark: "Marquer les yeux",
+            steps: ["l'œil à gauche de la photo", "l'œil à droite de la photo"] },
+  profil: { label: "Profil", mark: "Marquer l'œil et l'épaule",
+            steps: ["ton œil", "le haut de ton épaule"] },
+  dos:    { label: "Dos",    mark: "Marquer les épaules",
+            steps: ["l'épaule à gauche de la photo", "l'épaule à droite de la photo"] },
+};
+const photoReady = (p) => !!(p.pose && Array.isArray(p.pts) && p.pts.length === 2);
+
+/* La pesée la plus proche d'une date, à 7 jours près, sinon null. */
+function bodyweightOn(date) {
+  const t = new Date(date + "T00:00:00").getTime();
+  let best = null, bestD = Infinity;
+  for (const b of DB.bodyweight) {
+    const d = Math.abs(new Date(b.date + "T00:00:00").getTime() - t);
+    if (d < bestD || (d === bestD && best && b.createdAt > best.createdAt)) { best = b; bestD = d; }
+  }
+  return best && bestD <= 7 * 86400000 ? Number(best.weight) || null : null;
+}
+
 async function removePhoto(id) {
   const db = await photoDB();
   return new Promise((res, rej) => {

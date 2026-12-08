@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Workouts">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="stylesheet" href="style.css?v=36">
+<link rel="stylesheet" href="style.css?v=38">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
@@ -161,6 +161,7 @@
             Ajouter une photo
           </button>
           <input type="file" id="photo-input" accept="image/*" hidden>
+          <div id="photo-compare"></div>
           <div id="photo-grid" class="photo-grid"></div>
         </div>
       </div>
@@ -338,17 +339,55 @@
     </button>
   </div>
 
+  <!-- ══ REPÈRES : toucher les yeux ═════════════════════ -->
+  <div class="pv" id="marker" hidden>
+    <div class="pv-top">
+      <button type="button" class="pv-txt" id="mk-cancel">Annuler</button>
+      <span class="pv-title" id="mk-title">Repères</span>
+      <button type="button" class="pv-txt pv-ok" id="mk-ok" disabled>OK</button>
+    </div>
+    <div class="pv-stage mk-stage" id="mk-stage">
+      <img id="mk-img" alt="Photo à marquer" draggable="false">
+      <div class="mk-dot" id="mk-d1" hidden><i>1</i></div>
+      <div class="mk-dot" id="mk-d2" hidden><i>2</i></div>
+      <div class="mk-loupe" id="mk-loupe" hidden></div>
+    </div>
+    <div class="pv-foot">
+      <p class="mk-step" id="mk-step"></p>
+      <button type="button" class="pv-txt off" id="mk-reset">Recommencer</button>
+    </div>
+  </div>
+
+  <!-- ══ COMPARER ═══════════════════════════════════════ -->
+  <div class="pv" id="compare" hidden>
+    <div class="pv-top">
+      <button class="icon-btn pv-icon" id="cmp-close" aria-label="Fermer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+      <div class="segmented pv-seg" id="cmp-mode" role="tablist">
+        <button type="button" data-cmp="film" class="on">Défilement</button>
+        <button type="button" data-cmp="wipe">Curseur</button>
+        <button type="button" data-cmp="side">Côte à côte</button>
+      </div>
+      <span class="pv-icon-slot"></span>
+    </div>
+    <div class="chips pv-poses" id="cmp-poses"></div>
+    <div class="pv-stage cmp-stage" id="cmp-stage"></div>
+    <div class="pv-foot" id="cmp-foot"></div>
+  </div>
+
   <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </div>
 
-<script src="js/theme.js?v=36"></script>
-<script src="js/motion.js?v=36"></script>
-<script src="js/data.js?v=36"></script>
-<script src="js/chart.js?v=36"></script>
-<script src="js/fiche.js?v=36"></script>
-<script src="js/session.js?v=36"></script>
-<script src="js/views.js?v=36"></script>
-<script src="js/app.js?v=36"></script>
+<script src="js/theme.js?v=38"></script>
+<script src="js/motion.js?v=38"></script>
+<script src="js/data.js?v=38"></script>
+<script src="js/chart.js?v=38"></script>
+<script src="js/fiche.js?v=38"></script>
+<script src="js/session.js?v=38"></script>
+<script src="js/views.js?v=38"></script>
+<script src="js/photos.js?v=38"></script>
+<script src="js/app.js?v=38"></script>
 <script>
   /* En local on ne l'enregistre pas : il resservirait l'ancienne
      version depuis son cache à chaque rechargement pendant le dev. */
