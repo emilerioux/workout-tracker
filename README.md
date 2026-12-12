@@ -177,7 +177,7 @@ recréé.
   après un déploiement. Ajouté une seule fois par appareil (`wt2-gifts`),
   donc le supprimer ne le fait pas revenir ; notes et muscles déjà choisis
   ne sont jamais écrasés. Livrés : « Muscles oubliés » (2026-10-02), « Bras » (2026-10-04), « Dos & Pecs » (2026-10-12),
-  puis le **Bloc 1 « Fondations 5 jours »** du coach (2026-11-02 : Push, Pull, Legs, Upper, Lower, 6 semaines).
+  puis le **Bloc 1 « Fondations 5 jours »** du coach (2026-11-02 : Push, Pull, Legs, Upper, Lower, 6 semaines), puis le **Bloc 2 « Tempo et mobilité »** (2026-12-11 : Upper A, Lower A, Mobilité + pieds, Upper B, Lower B, 8 semaines, tout au tempo).
 
 ## Les blocs du coach
 

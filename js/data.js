@@ -729,6 +729,32 @@ function importOldApp() {
 const weeksOf = (reps, cue = "", s1 = 3, s2 = 3, n = 6) =>
   Array.from({ length: n }, (_, k) => ({ sets: k >= 2 ? s2 : s1, reps, ...(cue ? { cue } : {}) }));
 
+/* Plan sur 8 semaines au tempo : `s1` séries les semaines 1-2 (apprendre
+   le tempo, charge plus légère), puis `s2`. Le tempo est dans le rappel. */
+/* Un mot d'encouragement différent chaque semaine (Emile aime ça), avec
+   la règle de progression : `first` = charge de départ, `next` = quand monter. */
+const TEMPO_CUES = [
+  (f) => `${f}. Le contrôle avant la charge`,
+  (f, n) => `${n}. Tu connais le rythme, fais-toi confiance`,
+  (f, n, up) => `${up ? "4e série ajoutée ! " : ""}${n}`,
+  (f, n) => `${n}. Chaque descente compte`,
+  (f, n) => `${n}. Mi-bloc : compare avec ta semaine 1`,
+  (f, n) => `${n}. Lâche rien, c'est là que ça pousse`,
+  (f, n) => `${n}. Avant-dernière semaine, vas-y fort`,
+  (f, n) => `Dernière semaine : bats ton meilleur du bloc. ${n}`,
+];
+const tempoWeeks = (reps, t, first, next, s1 = 3, s2 = 4) =>
+  weeksOf(reps, "", s1, s2, 8).map((w, k) => ({ ...w, cue: `Tempo ${t} · ${TEMPO_CUES[k](first, next, s2 > s1)}` }));
+/* Mobilité : même dose les 8 semaines, sauf `late` à partir de la semaine 5. */
+const flatWeeks = (sets, reps, cue = "", late = null) =>
+  Array.from({ length: 8 }, (_, k) => {
+    const extra = k === 0 ? "Va doucement, c'est nouveau"
+      : k === 4 && late ? `On monte à ${late}, t'es prêt`
+      : k === 7 ? "Dernière semaine : sens la différence avec la semaine 1" : "";
+    const c = [cue, extra].filter(Boolean).join(" · ");
+    return { sets, reps: k >= 4 && late ? late : reps, ...(c ? { cue: c } : {}) };
+  });
+
 const GIFTS = [
   {
     id: "gift-muscles-oublies",
@@ -908,6 +934,155 @@ const GIFTS = [
       "Face pull": "Corde à hauteur du visage, tire vers le front en écartant les mains. Coudes hauts.",
       "DB Romanian deadlift": "Haltères devant les cuisses, genoux légèrement fléchis. Pousse les hanches en arrière, dos plat, jusqu'à sentir l'étirement des ischios, puis remonte en serrant les fessiers.",
       "Leg press": "Pieds largeur d'épaules au milieu de la plateforme. Descends jusqu'à ~90° aux genoux, sans décoller le bas du dos. Ne verrouille pas les genoux en haut.",
+    },
+  },
+  /* Bloc 2 du coach (2026-12-11), choisi par Emile exercice par
+     exercice : 2 Upper + 2 Lower + 1 journée mobilité et pieds, tout au
+     tempo (charges plus légères, contrôle, amplitude complète), 1 h max
+     par séance, aucune semaine allégée. Tempo = descente-pause-montée-pause. */
+  {
+    id: "gift-bloc-2",
+    block: {
+      n: 2,
+      name: "Tempo et mobilité",
+      focus: "Tout au tempo, charges plus légères et amplitude complète. La journée mobilité (chevilles, pieds, élastique) est au milieu de la rotation. Les records ne bougeront pas : on progresse en reps, puis en charge, à tempo égal.",
+      weeks: 8,
+      goals: [
+        { exercise: "DB incline bench", metric: "reps", target: 12, weight: 55, deadline: "bloc",
+          why: "Au tempo 3-1-1-0 : environ 75 % de ton 70 × 11, pour 12 reps contrôlées." },
+        { exercise: "Military press", metric: "reps", target: 10, weight: 50, deadline: "bloc",
+          why: "Bloqué à 70 × 6 en vitesse normale : on bâtit la base au tempo 3-0-1-0." },
+        { exercise: "Heel-elevated goblet squat", metric: "weight", target: 60, deadline: "bloc",
+          why: "Ton goblet est à 70 lb ; talons surélevés et au tempo, 60 lb pour 10 reps." },
+      ],
+    },
+    programs: [
+      { key: "upper-a", name: "Upper A", exercises: [
+        { name: "DB incline bench", sets: 3, reps: "8-12", group: 0, weeks: tempoWeeks("8-12", "3-1-1-0", "commence vers 50 lb", "12 reps partout → +5 lb") },
+        { name: "Assisted pull-ups", sets: 3, reps: "8-10", group: 1, isNew: true, weeks: tempoWeeks("8-10", "3-1-1-1", "bras tendus en bas", "10 reps partout → moins d'aide") },
+        { name: "BB bench press", sets: 3, reps: "6-8", group: 2, weeks: tempoWeeks("6-8", "3-1-1-0", "pause sur la poitrine, vers 155 lb", "8 reps partout → +5 lb") },
+        { name: "T bar row", sets: 3, reps: "8-10", group: 3, weeks: tempoWeeks("8-10", "3-0-1-1", "dos plat, vers 90 lb", "10 reps partout → +10 lb") },
+        { name: "Low-to-high cable fly", opt: true, sets: 3, reps: "10-12", group: 4, isNew: true, weeks: tempoWeeks("10-12", "2-1-1-1", "léger, serre 1 s en haut", "12 reps partout → +1 plaque", 3, 3) },
+        { name: "Skull crusher", opt: true, sets: 3, reps: "10-12", group: 4, weeks: tempoWeeks("10-12", "3-1-1-0", "vers 20 lb", "12 reps partout → +2,5 lb", 3, 3) },
+        { name: "Reverse cable flys", opt: true, sets: 3, reps: "12-15", group: 5, weeks: tempoWeeks("12-15", "2-1-1-1", "vers 10 lb, bras presque tendus", "15 reps partout → +2,5 lb", 3, 3) },
+      ] },
+      { key: "lower-a", name: "Lower A", exercises: [
+        { name: "Split squat", sets: 3, reps: "8-10", group: 0, isNew: true, weeks: tempoWeeks("8-10", "3-1-1-0", "reps par jambe, 2 × 20 lb", "10 reps partout → +5 lb") },
+        { name: "Heel-elevated goblet squat", sets: 3, reps: "10-12", group: 1, isNew: true, weeks: tempoWeeks("10-12", "3-1-1-0", "talons sur un disque, vers 45 lb", "12 reps partout → +5 lb") },
+        { name: "Leg Extension", opt: true, sets: 3, reps: "10-12", group: 2, weeks: tempoWeeks("10-12", "3-0-1-2", "vers 130 lb", "12 reps partout → +5 lb", 3, 3) },
+        { name: "Leg Curl", sets: 3, reps: "10-12", group: 3, weeks: tempoWeeks("10-12", "3-0-1-1", "vers 105 lb", "12 reps partout → +5 lb", 3, 3) },
+        { name: "Mollets debout", opt: true, sets: 3, reps: "12-15", group: 4, weeks: tempoWeeks("12-15", "3-2-1-1", "poids du corps, pause 2 s en bas", "15 reps partout → prends un haltère", 3, 3) },
+        { name: "Back extension 90°", opt: true, sets: 3, reps: "10-12", group: 5, weeks: tempoWeeks("10-12", "3-1-1-1", "poids du corps", "12 reps partout → disque de 10 lb", 3, 3) },
+      ] },
+      { key: "mobilite", name: "Mobilité + pieds", exercises: [
+        { name: "Balle sous le pied", sets: 2, reps: "30", group: 0, isNew: true, weeks: flatWeeks(2, "30", "Reps = secondes par pied") },
+        { name: "Towel curls", sets: 2, reps: "30", group: 0, isNew: true, weeks: flatWeeks(2, "30", "Reps = secondes") },
+        { name: "Banded ankle mobilization", sets: 2, reps: "10", group: 1, isNew: true, weeks: flatWeeks(2, "10", "Par côté, genou loin devant, talon au sol") },
+        { name: "Band ankle dorsiflexion", sets: 2, reps: "15", group: 1, isNew: true, weeks: flatWeeks(2, "15", "Tempo 2-1-2-0 · par pied", "20") },
+        { name: "Band ankle plantarflexion", sets: 2, reps: "15", group: 1, isNew: true, weeks: flatWeeks(2, "15", "Tempo 2-1-2-0 · par pied", "20") },
+        { name: "Band ankle inversion", sets: 2, reps: "15", group: 1, isNew: true, weeks: flatWeeks(2, "15", "Tempo 2-1-2-0 · par pied", "20") },
+        { name: "Band ankle eversion", sets: 2, reps: "15", group: 1, isNew: true, weeks: flatWeeks(2, "15", "Tempo 2-1-2-0 · par pied", "20") },
+        { name: "Knee-to-wall ankle mobilization", sets: 3, reps: "10", group: 2, isNew: true, weeks: flatWeeks(3, "10", "Par côté ; recule le pied quand c'est facile") },
+        { name: "Heel walks / toe walks", sets: 3, reps: "20", group: 2, isNew: true, weeks: flatWeeks(3, "20", "Reps = mètres, talons puis orteils") },
+        { name: "Single-leg calf raise", sets: 3, reps: "10", group: 2, isNew: true, weeks: flatWeeks(3, "10", "Tempo 3-1-1-1 · talon sous la marche", "12") },
+        { name: "Single-leg balance", sets: 3, reps: "30", group: 2, isNew: true, weeks: flatWeeks(3, "30", "Secondes par pied ; yeux fermés quand c'est facile", "45") },
+        { name: "90/90 hip switch", sets: 3, reps: "8", group: 3, isNew: true, weeks: flatWeeks(3, "8", "Lent, buste droit") },
+        { name: "World's greatest stretch", sets: 3, reps: "4", group: 3, isNew: true, weeks: flatWeeks(3, "4", "Par côté, 2 s dans chaque position") },
+        { name: "Deep goblet squat hold", sets: 3, reps: "30", group: 3, isNew: true, weeks: flatWeeks(3, "30", "Secondes ; talons au sol, coudes contre les genoux", "45") },
+        { name: "Dead hang", sets: 3, reps: "30", group: 4, isNew: true, weeks: flatWeeks(3, "30", "Secondes, épaules relâchées", "45") },
+        { name: "Thoracic open book", sets: 3, reps: "6", group: 4, isNew: true, weeks: flatWeeks(3, "6", "Par côté, souffle en ouvrant") },
+        { name: "Wall slides", sets: 3, reps: "8", group: 4, isNew: true, weeks: flatWeeks(3, "8", "Dos et bras collés au mur") },
+        { name: "Abdo machine", sets: 3, reps: "12-15", group: 5, weeks: flatWeeks(3, "12-15", "Tempo 3-1-1-1 · 15 reps partout → +10 lb") },
+        { name: "Hanging knee raise", sets: 3, reps: "8-12", group: 5, isNew: true, weeks: flatWeeks(3, "8-12", "Tempo 2-0-1-1 · sans balancer") },
+        { name: "Pallof press", sets: 3, reps: "8", group: 5, isNew: true, weeks: flatWeeks(3, "8", "Par côté, tiens 3 s bras tendus") },
+        { name: "Couch stretch", sets: 2, reps: "45", group: 6, isNew: true, weeks: flatWeeks(2, "45", "Secondes par côté, fessier serré") },
+        { name: "Soleus stretch", sets: 2, reps: "30", group: 6, isNew: true, weeks: flatWeeks(2, "30", "Secondes par côté, genou plié") },
+        { name: "Pigeon stretch", sets: 2, reps: "45", group: 6, isNew: true, weeks: flatWeeks(2, "45", "Secondes par côté") },
+      ] },
+      { key: "upper-b", name: "Upper B", exercises: [
+        { name: "Military press", sets: 3, reps: "8-10", group: 0, weeks: tempoWeeks("8-10", "3-0-1-0", "vers 50 lb", "10 reps partout → +5 lb") },
+        { name: "Lateral Row", sets: 3, reps: "10-12", group: 1, weeks: tempoWeeks("10-12", "3-1-1-1", "vers 130 lb", "12 reps partout → +5 lb") },
+        { name: "Lateral raise", sets: 3, reps: "12-15", group: 2, weeks: tempoWeeks("12-15", "2-1-1-0", "15 lb, zéro élan", "15 reps partout → +2,5 lb", 3, 3) },
+        { name: "Seated bent-over Y-raise", opt: true, sets: 3, reps: "10-12", group: 2, isNew: true, weeks: tempoWeeks("10-12", "2-0-1-2", "très léger, 5-10 lb", "12 reps partout → +2,5 lb", 3, 3) },
+        { name: "Curl incliné haltères", opt: true, sets: 3, reps: "10-12", group: 3, weeks: tempoWeeks("10-12", "3-1-1-1", "vers 17,5 lb", "12 reps partout → +2,5 lb", 3, 3) },
+        { name: "Extension triceps au-dessus de la tête", opt: true, sets: 3, reps: "10-12", group: 3, weeks: tempoWeeks("10-12", "3-1-1-0", "vers 65 lb", "12 reps partout → +5 lb", 3, 3) },
+        { name: "Curl barre EZ", opt: true, sets: 3, reps: "8-10", group: 4, weeks: tempoWeeks("8-10", "3-0-1-1", "vers 60 lb, coudes collés", "10 reps partout → +5 lb", 3, 3) },
+      ] },
+      { key: "lower-b", name: "Lower B", exercises: [
+        { name: "Single-leg RDL", sets: 3, reps: "8-10", group: 0, isNew: true, weeks: tempoWeeks("8-10", "3-1-1-0", "reps par jambe, vers 25 lb", "10 reps partout → +5 lb", 3, 3) },
+        { name: "Leg press", sets: 3, reps: "10-12", group: 1, weeks: tempoWeeks("10-12", "3-1-1-0", "vers 150 lb", "12 reps partout → +10 lb") },
+        { name: "DB Romanian deadlift", sets: 3, reps: "8-10", group: 2, weeks: tempoWeeks("8-10", "3-1-1-0", "vers 45 lb", "10 reps partout → +5 lb") },
+        { name: "Abducteur machine", opt: true, sets: 3, reps: "12-15", group: 3, weeks: tempoWeeks("12-15", "2-0-1-2", "vers 140 lb", "15 reps partout → +5 lb", 3, 3) },
+        { name: "Adduction de hanche", opt: true, sets: 3, reps: "12-15", group: 3, weeks: tempoWeeks("12-15", "3-1-1-1", "léger", "15 reps partout → +5 lb", 3, 3) },
+        { name: "Shrugs DB", opt: true, sets: 3, reps: "12-15", group: 4, weeks: tempoWeeks("12-15", "1-0-1-2", "vers 60 lb, pause 2 s en haut", "15 reps partout → +5 lb", 3, 3) },
+        { name: "Curl poignet", opt: true, sets: 3, reps: "15-20", group: 5, weeks: tempoWeeks("15-20", "2-0-1-1", "léger, seul le poignet bouge", "20 reps partout → +5 lb", 3, 3) },
+        { name: "Reverse wrist curl", opt: true, sets: 3, reps: "15-20", group: 5, isNew: true, weeks: tempoWeeks("15-20", "2-0-1-1", "très léger, paumes vers le bas", "20 reps partout → +2,5 lb", 3, 3) },
+      ] },
+    ],
+    /* Le nom seul se devine mal (« press », « fly », « squat »…) ; la
+       mobilité va dans « Autre » pour ne pas gonfler le volume des jambes. */
+    muscles: {
+      "Low-to-high cable fly": "Pectoraux",
+      "Assisted pull-ups": "Dos",
+      "Heel-elevated goblet squat": "Jambes",
+      "Split squat": "Jambes",
+      "Seated bent-over Y-raise": "Dos",
+      "Single-leg RDL": "Jambes",
+      "Hanging knee raise": "Abdos",
+      "Pallof press": "Abdos",
+      "Single-leg calf raise": "Jambes",
+      "Balle sous le pied": "Autre",
+      "Towel curls": "Autre",
+      "Knee-to-wall ankle mobilization": "Autre",
+      "Heel walks / toe walks": "Autre",
+      "Single-leg balance": "Autre",
+      "90/90 hip switch": "Autre",
+      "World's greatest stretch": "Autre",
+      "Deep goblet squat hold": "Autre",
+      "Dead hang": "Autre",
+      "Thoracic open book": "Autre",
+      "Wall slides": "Autre",
+      "Couch stretch": "Autre",
+      "Soleus stretch": "Autre",
+      "Pigeon stretch": "Autre",
+      "Banded ankle mobilization": "Autre",
+      "Band ankle dorsiflexion": "Autre",
+      "Band ankle plantarflexion": "Autre",
+      "Band ankle inversion": "Autre",
+      "Band ankle eversion": "Autre",
+      "Reverse wrist curl": "Autre",
+      "Shrugs DB": "Dos",
+    },
+    notes: {
+      "Low-to-high cable fly": "Poulies en bas, un pas en avant. Ramène les mains en arc vers le menton, paumes vers le haut. Serre 1 s en haut.",
+      "Assisted pull-ups": "Machine assistée (comme tes dips). Inscris 0 lb et note l'aide ici. Descends jusqu'aux bras tendus, menton au-dessus de la barre en haut.",
+      "Heel-elevated goblet squat": "Talons sur un disque de 10 lb, haltère contre la poitrine. Genoux vers l'avant, descends le plus bas possible, buste droit.",
+      "Split squat": "Fente sur place, les deux pieds au sol (pas le pied arrière sur un banc). Haltères le long du corps. Descends le genou arrière près du sol. Reps par jambe.",
+      "Seated bent-over Y-raise": "Assis au bout du banc, buste penché vers l'avant, poitrine près des cuisses. Bras en Y, pouces vers le haut. Haltères très légers.",
+      "Single-leg RDL": "Haltère dans la main opposée à la jambe d'appui. Hanches en arrière, dos plat, jambe libre qui monte derrière. Le pied d'appui agrippe le sol. Reps par jambe.",
+      "Hanging knee raise": "Suspendu à la barre, monte les genoux vers la poitrine en enroulant le bassin. Descente lente, sans balancer.",
+      "Pallof press": "Poulie à hauteur de poitrine, debout de côté. Pousse la poignée devant toi, bras tendus, sans laisser le tronc tourner. Reps par côté.",
+      "Single-leg calf raise": "Sur une marche, une jambe. Descends le talon le plus bas possible (pause 1 s), monte sur la pointe.",
+      "Balle sous le pied": "Balle de tennis ou de lacrosse : roule sous la plante, du talon aux orteils. Reps = secondes par pied.",
+      "Towel curls": "Pieds nus, serviette au sol : ramène-la vers toi avec les orteils. Reps = secondes.",
+      "Knee-to-wall ankle mobilization": "Face au mur, pied à ~10 cm. Avance le genou vers le mur sans décoller le talon. Recule le pied quand le genou touche facilement.",
+      "Heel walks / toe walks": "Marche sur les talons (pointes en l'air), puis sur la pointe des pieds. Reps = mètres.",
+      "Single-leg balance": "Sur un pied, genou légèrement plié. Yeux fermés ou sur un coussin quand c'est facile. Reps = secondes.",
+      "90/90 hip switch": "Assis, les deux jambes pliées à 90°. Bascule les genoux d'un côté à l'autre sans les mains si possible.",
+      "World's greatest stretch": "Grande fente, main au sol à l'intérieur du pied avant, coude vers la cheville, puis ouvre le bras vers le plafond.",
+      "Deep goblet squat hold": "Haltère léger contre la poitrine, reste tout en bas du squat, talons au sol, coudes qui poussent les genoux. Reps = secondes.",
+      "Dead hang": "Suspendu à la barre, bras tendus, épaules relâchées. Reps = secondes.",
+      "Thoracic open book": "Couché sur le côté, genoux pliés à 90°. Ouvre le bras du dessus vers l'arrière en suivant la main des yeux.",
+      "Wall slides": "Dos, tête et bras collés au mur, coudes à 90°. Glisse les bras vers le haut en Y sans les décoller.",
+      "Couch stretch": "Genou arrière au sol contre le mur ou un banc, pied qui monte derrière. Serre le fessier, reste droit. Reps = secondes par côté.",
+      "Soleus stretch": "Face au mur, pied arrière à plat, genou arrière plié : tu sens l'étirement bas dans le mollet. Reps = secondes par côté.",
+      "Pigeon stretch": "Jambe avant pliée devant toi au sol, jambe arrière tendue. Penche-toi vers l'avant. Reps = secondes par côté.",
+      "Banded ankle mobilization": "Élastique attaché bas derrière toi, passé sur le devant de la cheville. Pied à plat, pousse le genou loin vers l'avant sans décoller le talon. Reps par côté.",
+      "Band ankle dorsiflexion": "Assis jambe tendue, élastique attaché devant toi autour du dessus du pied : ramène la pointe vers toi, relâche lentement. Reps par pied.",
+      "Band ankle plantarflexion": "Assis jambe tendue, élastique sous l'avant du pied tenu dans les mains : pousse la pointe comme sur une pédale. Reps par pied.",
+      "Band ankle inversion": "Assis, élastique attaché sur le côté extérieur : tourne la plante du pied vers l'intérieur. Seule la cheville bouge. Reps par pied.",
+      "Band ankle eversion": "Assis, élastique attaché sur le côté intérieur : tourne la plante du pied vers l'extérieur. Seule la cheville bouge. Reps par pied.",
+      "Reverse wrist curl": "Avant-bras sur les cuisses, paumes vers le bas, poignets dans le vide. Monte le dos de la main, descends lentement. Haltères très légers.",
     },
   },
 ];
