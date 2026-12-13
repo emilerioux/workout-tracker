@@ -1085,6 +1085,25 @@ const GIFTS = [
       "Reverse wrist curl": "Avant-bras sur les cuisses, paumes vers le bas, poignets dans le vide. Monte le dos de la main, descends lentement. Haltères très légers.",
     },
   },
+  /* Séance bonus du bloc 2 : la 6e séance d'une grosse semaine, hors
+     rotation. Bouche les trous du bloc (côté d'épaule, bras, 2e jour
+     d'abdos) sans fatiguer les jambes. Noms repris de son historique. */
+  {
+    id: "gift-bonus-bras-abdos",
+    name: "Bonus : épaules, bras, abdos",
+    exercises: [
+      { name: "Cable lateral raise", sets: 3, reps: "12-15", group: 0 },
+      { name: "Curl Marteau", sets: 3, reps: "10-12", group: 1 },
+      { name: "Pushdown triceps", sets: 3, reps: "10-12", group: 1 },
+      { name: "Dead bugs", sets: 3, reps: "8", group: 2 },
+      { name: "Side plank", sets: 3, reps: "30", group: 2 },
+      { name: "Farmer's carry", sets: 3, reps: "30-40", group: 3 },
+    ],
+    notes: {
+      "Cable lateral raise": "Poulie basse, debout de côté, poignée dans la main la plus loin. Monte le bras sur le côté jusqu'à l'épaule, coude un peu fléchi, descends en 3 s. Reps par bras.",
+      "Side plank": "Sur l'avant-bras, coude sous l'épaule, corps en ligne droite. Hanches hautes. Reps = secondes par côté.",
+    },
+  },
 ];
 
 /* Ajoute les programmes livrés pas encore reçus. Renvoie leurs noms. */
