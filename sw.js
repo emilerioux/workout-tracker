@@ -7,23 +7,24 @@
 
    Bumper la VERSION à CHAQUE déploiement, sinon le téléphone continue
    de servir la version précédente. */
-const VERSION = "v40";
+const VERSION = "v41";
 const SCOPE = new URL("./", self.location).pathname;   // ex. "/reps/"
 const CACHE_NAME = `workouts-${VERSION}${SCOPE}`;
 
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css?v=38",
-  "./js/theme.js?v=38",
-  "./js/motion.js?v=38",
-  "./js/data.js?v=38",
-  "./js/chart.js?v=38",
-  "./js/fiche.js?v=38",
-  "./js/session.js?v=38",
-  "./js/views.js?v=38",
-  "./js/photos.js?v=38",
-  "./js/app.js?v=38",
+  "./style.css?v=41",
+  "./js/theme.js?v=41",
+  "./js/motion.js?v=41",
+  "./js/data.js?v=41",
+  "./js/chart.js?v=41",
+  "./js/fiche.js?v=41",
+  "./js/session.js?v=41",
+  "./js/rest.js?v=41",
+  "./js/views.js?v=41",
+  "./js/photos.js?v=41",
+  "./js/app.js?v=41",
   "./manifest.json",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -77,4 +78,24 @@ self.addEventListener("fetch", (e) => {
   }
 
   e.respondWith(caches.match(e.request).then((hit) => hit || fetch(e.request)));
+});
+
+/* ── Notif de fin de repos ─────────────────────────────────
+   Envoyée par le Worker `workouts-repos` à l'heure dite, même
+   app fermée ou téléphone barré. La toucher rouvre la séance. */
+self.addEventListener("push", (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.title || "Pause finie", {
+    body: d.body || "", tag: d.tag || "repos", renotify: true,
+    icon: "icons/icon-192.png", badge: "icons/icon-192.png",
+  }));
+});
+
+self.addEventListener("notificationclick", (e) => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
+    const c = cs.find((x) => new URL(x.url).pathname.startsWith(SCOPE));
+    return c ? c.focus() : self.clients.openWindow(SCOPE);
+  }));
 });

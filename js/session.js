@@ -182,10 +182,13 @@ function startSession(program, resume = null, { short = false } = {}) {
   });
   saveLive();
 
+  /* Repos : celui d'une séance reprise continue, sinon on repart à zéro. */
+  R.warned = false;
+  if (resume && resume.rest) resumeRest(resume.rest); else stopRest();
+
   clearInterval(S.clockTimer);
-  S.clockTimer = setInterval(() => {
-    sEl("clock").textContent = mmss(Date.now() - S.startedAt);
-  }, 1000);
+  paintClock();
+  S.clockTimer = setInterval(paintClock, 1000);
 
   if (!localStorage.getItem(K.hint)) setTimeout(showHint, 700);
 }
@@ -218,7 +221,7 @@ function saveLive() {
       program: { id: S.program.id || null, name: S.program.name, free: !!S.program.free },
       exercises: S.exercises, state: S.state, logIds: [...S.logIds],
       startedAt: S.startedAt, idx: S.idx, beatenPRs: S.beatenPRs, goalsHit: S.goalsHit,
-      note: sEl("session-note").value, savedAt: Date.now(),
+      note: sEl("session-note").value, rest: restSnapshot(), savedAt: Date.now(),
     }));
   } catch (_) {}
 }
@@ -240,6 +243,7 @@ function headCount() {
 }
 
 function closeSession() {
+  stopRest();
   clearLive();
   clearInterval(S.clockTimer);
   presentS.to(0, { damping: 1, response: 0.36 });
@@ -819,6 +823,7 @@ function commitSet() {
   dismissHint();
 
   if (exDone(cell.i) || S.logIds.has(cell.i)) flushExercise(cell.i);
+  maybeRest(b, cell);
 
   /* Un objectif atteint a son propre bandeau — après celui du
      record s'il y en a un, pour que les deux se lisent. */
@@ -964,9 +969,7 @@ function closeSummary(velocity = 0, finish = false) {
     return;
   }
   clearInterval(S.clockTimer);
-  S.clockTimer = setInterval(() => {
-    sEl("clock").textContent = mmss(Date.now() - S.startedAt);
-  }, 1000);
+  S.clockTimer = setInterval(paintClock, 1000);
   saveLive();
   buzz(8);
 }
@@ -1309,6 +1312,7 @@ function cleanUrl(raw) {
 /* ── Câblage ──────────────────────────────────────────────── */
 function initSession() {
   initStackGestures();
+  initRest();
   sEl("session-menu").addEventListener("click", () => sessionMenu());
   sEl("save-as-prog").addEventListener("click", saveFreeAsProgram);
   sEl("session-note").addEventListener("input", saveLive);

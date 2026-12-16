@@ -1157,6 +1157,51 @@ textarea.input { resize: vertical; line-height: 1.45; }
   -webkit-backdrop-filter: blur(var(--blur)) saturate(180%);
   border-top: 1px solid var(--hair);
 }
+/* ── Minuterie de repos ── posée au-dessus du bouton, sur le même
+   verre que la barre du bas ; entre et sort par le même chemin. */
+.rest {
+  position: absolute; z-index: 35;
+  left: 14px; right: 14px; bottom: calc(var(--safe-b) + 122px);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+  padding: 10px 10px 13px 16px;
+  border-radius: var(--r-md);
+  background: var(--hintbg);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid var(--line);
+  box-shadow: var(--sh-1);
+  overflow: hidden;
+  will-change: transform, opacity;
+}
+.rest[hidden] { display: none; }
+.rest-time { font-size: 1.75rem; font-weight: 700; letter-spacing: -.02em; line-height: 1; min-width: 3.1ch; }
+.rest-kicker { flex: 1; min-width: 0; font-size: .6875rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--tx-2); white-space: nowrap; }
+.rest-next { flex-basis: 100%; font-style: normal; font-size: .8125rem; font-weight: 550; color: var(--tx); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.rest-next:empty { display: none; }
+.rest.over .rest-btn { display: none; }
+.rest-btn {
+  flex: none; height: 36px; padding: 0 12px;
+  border: 1px solid var(--line); border-radius: 100px;
+  background: var(--glass); color: var(--tx);
+  font: inherit; font-size: .8125rem; font-weight: 650; cursor: pointer;
+  transition: transform 100ms ease-out;
+}
+.rest-btn:active { transform: scale(.94); background: var(--glass-2); }
+.rest-bell { width: 36px; padding: 0; display: grid; place-items: center; color: var(--accent-tx); }
+.rest-bell[hidden] { display: none; }
+.rest-bell svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.rest-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--grid); }
+.rest-fill { display: block; height: 100%; transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2)); }
+.rest.over { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+.rest.over .rest-time, .rest.over .rest-kicker { color: var(--accent-tx); }
+
+/* Repère de l'heure, dans l'en-tête de la séance. */
+.eta { display: inline-flex; align-items: center; gap: 7px; }
+.eta::before { content: ""; width: 3px; height: 3px; border-radius: 50%; background: var(--tx-3); }
+.eta[hidden] { display: none; }
+#clock.late, .eta.late { color: var(--orange); font-weight: 650; }
+
 .dots { display: flex; justify-content: center; align-items: center; gap: 7px; height: 20px; margin-bottom: 10px; }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dot); will-change: transform, background-color; }
 
@@ -1266,6 +1311,7 @@ textarea.input { resize: vertical; line-height: 1.45; }
    ════════════════════════════════════════════════════════════ */
 @media (prefers-reduced-transparency: reduce) {
   .chrome-top, .chrome-bottom, .page-bar, .pushed-bar, .pushed-foot, .tabbar { background: var(--bar-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .rest { background: var(--hint-solid); backdrop-filter: none; -webkit-backdrop-filter: none; }
   .sheet, .hint, .pr-banner, .toast, .chart-tip { backdrop-filter: none; -webkit-backdrop-filter: none; }
   .sheet  { background: var(--sheet-solid); }
   .hint   { background: var(--hint-solid); }
